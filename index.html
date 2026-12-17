@@ -1,0 +1,3185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 Botball 电子计分表 & 道具摆放核对单</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #16a34a;
+            --success-soft: #dcfce7;
+            --warning: #d97706;
+            --warning-soft: #fef3c7;
+            --danger: #dc2626;
+            --danger-dark: #b91c1c;
+            --purple: #7c3aed;
+            --purple-dark: #6d28d9;
+            --dark: #1e293b;
+            --dark-card: #0f172a;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --radius: 12px;
+            --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 12px 12px 96px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, #1e293b 0%, #1d4ed8 100%);
+            color: white;
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .app-header h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+
+        .app-header .subtitle {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* Sticky Top Navigation */
+        .top-nav {
+            position: sticky;
+            top: 8px;
+            z-index: 90;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 6px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .nav-tab {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .nav-tab:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        .nav-badge {
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(100, 116, 139, 0.15);
+            color: inherit;
+            font-weight: 700;
+        }
+
+        .nav-tab.active .nav-badge {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Generic Card */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-title small {
+            font-weight: 500;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        /* Mode Selector */
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            padding: 12px 10px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 10px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .mode-btn small {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .mode-btn.active small {
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        /* Active Side Switcher */
+        .side-switcher-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .field-btn {
+            padding: 12px 14px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .field-btn .side-label {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .field-btn .side-label small {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .field-btn .side-pill {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: var(--primary-soft);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .field-btn:hover {
+            border-color: var(--success);
+        }
+
+        .field-btn.active {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+            box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+        }
+
+        .field-btn.active .side-label,
+        .field-btn.active .side-label small {
+            color: white;
+        }
+
+        .field-btn.active .side-label small {
+            opacity: 0.9;
+        }
+
+        .field-btn.active .side-pill {
+            background: rgba(255, 255, 255, 0.22);
+            color: white;
+        }
+
+        /* Random Duck Module */
+        .duck-random-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .duck-side-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .duck-side-box h4 {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .duck-slots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .duck-slot {
+            flex: 1;
+            max-width: 110px;
+        }
+
+        .duck-slot-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .duck-badge {
+            height: 44px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            border: 2px solid #cbd5e1;
+            background: white;
+            color: var(--muted);
+            transition: transform 0.2s;
+        }
+
+        .duck-badge.red {
+            background: #ef4444;
+            border-color: #b91c1c;
+            color: white;
+        }
+
+        .duck-badge.yellow {
+            background: #facc15;
+            border-color: #ca8a04;
+            color: #422006;
+        }
+
+        .random-btn {
+            width: 100%;
+            padding: 11px;
+            background: var(--purple);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .random-btn:hover {
+            background: var(--purple-dark);
+        }
+
+        .random-btn:active {
+            transform: scale(0.99);
+        }
+
+        /* Timer Module */
+        .timer-mode-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .timer-mode-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border);
+            background: white;
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .timer-mode-pill.active {
+            background: var(--dark);
+            color: white;
+            border-color: var(--dark);
+        }
+
+        .timer-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .timer-display {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            min-width: 150px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .light-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 999px;
+        }
+
+        .start-light {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            border: 3px solid #94a3b8;
+            transition: all 0.2s;
+        }
+
+        .start-light.on {
+            background: #22c55e;
+            border-color: #16a34a;
+            box-shadow: 0 0 16px rgba(34, 197, 94, 0.85);
+        }
+
+        .start-light.blink {
+            background: #facc15;
+            border-color: #ca8a04;
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.9);
+            animation: blinkLight 0.5s infinite alternate;
+        }
+
+        .start-light.ended {
+            background: #ef4444;
+            border-color: #b91c1c;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.7);
+        }
+
+        @keyframes blinkLight {
+            from { opacity: 1; }
+            to { opacity: 0.25; }
+        }
+
+        .light-status-text {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .timer-btn {
+            padding: 10px 20px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .timer-btn.start {
+            background: var(--success);
+            color: white;
+        }
+
+        .timer-btn.start:hover {
+            background: #15803d;
+        }
+
+        .timer-btn.pause {
+            background: var(--warning);
+            color: white;
+        }
+
+        .timer-btn.reset {
+            background: var(--danger);
+            color: white;
+        }
+
+        .timer-btn.mute {
+            background: #e2e8f0;
+            color: var(--dark);
+        }
+
+        /* Scoring Area Card */
+        .area {
+            background: var(--card);
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            scroll-margin-top: 76px;
+        }
+
+        .area-header {
+            background: #2563eb;
+            color: white;
+            padding: 13px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .area.midway-area .area-header {
+            background: #475569;
+        }
+
+        .area.game-completed .area-header {
+            background: #15803d;
+        }
+
+        .area-header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .area-header h3 {
+            font-size: 1.02rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .area-header small {
+            font-size: 0.78rem;
+            opacity: 0.88;
+            font-weight: 500;
+        }
+
+        .game-tag {
+            font-size: 0.68rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            font-weight: 700;
+        }
+
+        .area-header .subtotal {
+            background: rgba(255, 255, 255, 0.24);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            white-space: nowrap;
+        }
+
+        .area-tip {
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            padding: 8px 16px;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .area-content {
+            padding: 8px 16px 14px;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+            gap: 10px;
+        }
+
+        .score-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-name {
+            flex: 1;
+            min-width: 120px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .item-name small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.74rem;
+            font-weight: 400;
+        }
+
+        .item-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .input-with-buttons {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .input-btn {
+            width: 34px;
+            height: 34px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, transform 0.1s;
+            user-select: none;
+        }
+
+        .input-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .input-btn:active {
+            transform: scale(0.93);
+        }
+
+        .input-btn.minus {
+            background: #e2e8f0;
+            color: var(--dark);
+        }
+
+        .input-btn.minus:hover {
+            background: #cbd5e1;
+        }
+
+        .item-input input[type="number"] {
+            width: 52px;
+            height: 36px;
+            text-align: center;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--dark);
+            background: #ffffff;
+        }
+
+        .item-input input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .multiplier {
+            color: var(--muted);
+            font-size: 0.85rem;
+            width: 48px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .item-score {
+            width: 72px;
+            text-align: right;
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 0.96rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* Checkbox Toggle Row for Ring Pull & Cup Stack */
+        .check-score-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            margin-top: 8px;
+            cursor: pointer;
+            transition: all 0.18s;
+            background: white;
+            gap: 10px;
+        }
+
+        .check-score-row:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .check-score-row.checked {
+            border-color: var(--success);
+            background: var(--success-soft);
+        }
+
+        .check-score-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: white;
+            flex-shrink: 0;
+            transition: all 0.15s;
+        }
+
+        .check-score-row.checked .custom-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .check-score-points {
+            font-weight: 800;
+            font-size: 0.96rem;
+            color: var(--primary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            white-space: nowrap;
+        }
+
+        .check-score-row.checked .check-score-points {
+            color: var(--success);
+        }
+
+        /* Multiplier Section */
+        .multiplier-section {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-top: 12px;
+        }
+
+        .multiplier-section h4 {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .multiplier-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .multiplier-row label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .multiplier-row label small {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-option {
+            min-width: 38px;
+            height: 36px;
+            padding: 0 10px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-option:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .btn-option.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .cup-warn {
+            display: none;
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .cup-warn.show {
+            display: block;
+        }
+
+        .area-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+        }
+
+        .area-footer .total-text {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .area-footer .total-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            margin-left: 8px;
+        }
+
+        .area-reset-mini {
+            background: transparent;
+            border: 1.5px solid #fca5a5;
+            color: var(--danger);
+            padding: 5px 12px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .area-reset-mini:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* Total Score Summary Panel */
+        .total-score {
+            background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 16px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+        }
+
+        .total-score h2 {
+            font-size: 1.15rem;
+            text-align: center;
+            margin-bottom: 14px;
+            color: #f8fafc;
+        }
+
+        /* All Areas Formula Box */
+        .formula-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .formula-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+
+        .formula-part {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .formula-part .f-label {
+            display: block;
+            font-size: 0.7rem;
+            color: #cbd5e1;
+        }
+
+        .formula-part .f-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #60a5fa;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .formula-part.highlight .f-val {
+            color: #4ade80;
+        }
+
+        .formula-op {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+
+        .games-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .game-pill {
+            font-size: 0.74rem;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+        }
+
+        .game-pill.done {
+            background: rgba(34, 197, 94, 0.22);
+            color: #86efac;
+            border-color: rgba(34, 197, 94, 0.5);
+            font-weight: 700;
+        }
+
+        .duel-scores {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .duel-field {
+            background: rgba(255, 255, 255, 0.09);
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .duel-field:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .duel-field.editing {
+            border-color: #60a5fa;
+        }
+
+        .duel-field.winner {
+            background: rgba(22, 163, 74, 0.26);
+            border-color: #22c55e;
+        }
+
+        .duel-field h3 {
+            font-size: 0.92rem;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+        }
+
+        .duel-field.winner h3::after {
+            content: " 🏆";
+        }
+
+        .duel-field .score {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #60a5fa;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .duel-field .meta {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .total-combined {
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: center;
+        }
+
+        .total-combined h3 {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+        }
+
+        .total-combined .score {
+            font-size: 3.1rem;
+            font-weight: 900;
+            color: #38bdf8;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            line-height: 1.1;
+        }
+
+        .tie-breaker-box {
+            display: none;
+            margin-top: 12px;
+            background: rgba(250, 204, 21, 0.15);
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            border-radius: 9px;
+            padding: 12px;
+            font-size: 0.84rem;
+            color: #fef08a;
+            text-align: left;
+        }
+
+        .tie-breaker-box.show {
+            display: block;
+        }
+
+        .score-breakdown {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .score-breakdown h3 {
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .breakdown-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 8px 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .breakdown-item:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .breakdown-item .label {
+            font-size: 0.78rem;
+            color: #f1f5f9;
+        }
+
+        .breakdown-item .label small {
+            display: block;
+            font-size: 0.66rem;
+            color: #94a3b8;
+        }
+
+        .breakdown-item .value {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #60a5fa;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: var(--danger-dark);
+        }
+
+        .reset-btn.secondary {
+            background: #475569;
+        }
+
+        .reset-btn.secondary:hover {
+            background: #334155;
+        }
+
+        /* Floating Bottom Bar */
+        .floating-bar {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 836px;
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(8px);
+            color: white;
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+            z-index: 95;
+        }
+
+        .floating-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .floating-metric {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+        }
+
+        .floating-metric strong {
+            color: #38bdf8;
+            font-size: 1.05rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            margin-left: 4px;
+        }
+
+        .floating-jump-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* ================= Checklist Tab ================= */
+        .checklist-progress-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .progress-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .progress-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .progress-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mini-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            background: white;
+            color: var(--dark);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .mini-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .mini-btn.danger:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .progress-bar-track {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2563eb, #16a34a);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .progress-status {
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Reference Gallery */
+        .ref-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .ref-thumb {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+
+        .ref-thumb:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+        }
+
+        .ref-thumb img {
+            width: 100%;
+            height: 92px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .ref-thumb span {
+            display: block;
+            padding: 6px 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--dark);
+            text-align: center;
+        }
+
+        .checklist-group-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--muted);
+            margin: 18px 0 8px 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .check-card {
+            background: white;
+            border-radius: var(--radius);
+            border: 2px solid var(--border);
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 36px 1fr 148px;
+            gap: 14px;
+            align-items: start;
+            transition: all 0.2s;
+        }
+
+        .check-card.done {
+            border-color: #86efac;
+            background: #f0fdf4;
+        }
+
+        .check-card-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 2.5px solid #94a3b8;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: white;
+            cursor: pointer;
+            margin-top: 2px;
+            transition: all 0.15s;
+        }
+
+        .check-card.done .check-card-box {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .check-card-body {
+            cursor: pointer;
+        }
+
+        .check-card-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+        }
+
+        .check-card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .check-card.done .check-card-title {
+            text-decoration: line-through;
+            color: #15803d;
+        }
+
+        .qty-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .check-card-desc {
+            font-size: 0.85rem;
+            color: #475569;
+            line-height: 1.55;
+        }
+
+        .check-card-desc strong {
+            color: var(--dark);
+        }
+
+        .check-card-note {
+            margin-top: 6px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #fefce8;
+            border: 1px solid #fde047;
+            font-size: 0.78rem;
+            color: #854d0e;
+        }
+
+        .check-card-img-wrap {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            cursor: zoom-in;
+        }
+
+        .check-card-img-wrap img {
+            width: 100%;
+            height: 112px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.2s;
+        }
+
+        .check-card-img-wrap:hover img {
+            transform: scale(1.04);
+        }
+
+        .zoom-hint {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: rgba(15, 23, 42, 0.72);
+            color: white;
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .inv-pill {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .inv-pill strong {
+            color: var(--primary);
+        }
+
+        .inline-duck-preview {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+        }
+
+        /* Lightbox Modal */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.88);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .lightbox.show {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 96vw;
+            max-height: 82vh;
+            border-radius: 10px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            background: white;
+        }
+
+        .lightbox-caption {
+            color: white;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .lightbox-close {
+            position: fixed;
+            top: 16px;
+            right: 18px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        .rules-footer {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 640px) {
+            .app-header h1 {
+                font-size: 1.2rem;
+            }
+
+            .ref-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .check-card {
+                grid-template-columns: 32px 1fr;
+            }
+
+            .check-card-img-wrap {
+                grid-column: 1 / -1;
+            }
+
+            .check-card-img-wrap img {
+                height: 165px;
+            }
+
+            .inventory-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .duck-random-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .score-item {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .item-name {
+                width: 100%;
+                flex-basis: 100%;
+            }
+
+            .item-input {
+                flex: 1;
+                justify-content: flex-start;
+            }
+
+            .item-score {
+                width: auto;
+                min-width: 60px;
+            }
+
+            .breakdown-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- App Header -->
+        <header class="app-header">
+            <h1>🎪 2027 Botball 电子计分表</h1>
+            <div class="subtitle">机器人嘉年华 Robo Carnival · 依据官方规则 v1.5 制作</div>
+        </header>
+
+        <!-- Top Tab Navigation -->
+        <nav class="top-nav">
+            <button class="nav-tab active" id="tabBtnScore" onclick="switchTab('score')">
+                🧮 电子计分表
+                <span class="nav-badge" id="navScoreBadge">0 分</span>
+            </button>
+            <button class="nav-tab" id="tabBtnChecklist" onclick="switchTab('checklist')">
+                📋 道具摆放核对单
+                <span class="nav-badge" id="navChecklistBadge">0/12</span>
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: SCORE SHEET ==================== -->
+        <main id="panelScore" class="tab-panel active">
+            <!-- Mode Selector -->
+            <section class="card">
+                <div class="card-title">
+                    <span>🎯 活动模式</span>
+                    <small>Activity Mode</small>
+                </div>
+                <div class="mode-buttons">
+                    <button class="mode-btn active" id="modeBtnSeeding" onclick="switchMode('seeding')">
+                        积分挑战
+                        <small>Seeding（A 侧 + B 侧）</small>
+                    </button>
+                    <button class="mode-btn" id="modeBtnDe" onclick="switchMode('de')">
+                        双败淘汰 / 正面对抗
+                        <small>Double Elimination（A vs B）</small>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Active Side Switcher -->
+            <section class="card">
+                <div class="card-title">
+                    <span>📍 当前编辑场地侧</span>
+                    <small>Current Side</small>
+                </div>
+                <div class="side-switcher-bar">
+                    <button class="field-btn active" id="topFieldBtnA" onclick="switchField('A')">
+                        <span class="side-label">A 侧<small>Side A</small></span>
+                        <span class="side-pill" id="topScoreA">0</span>
+                    </button>
+                    <button class="field-btn" id="topFieldBtnB" onclick="switchField('B')">
+                        <span class="side-label">B 侧<small>Side B</small></span>
+                        <span class="side-pill" id="topScoreB">0</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Random Red/Yellow Small Ducks -->
+            <section class="card">
+                <div class="card-title">
+                    <span>🦆 红/黄小鸭子位置随机</span>
+                    <small>长胶带 B 右侧 · 每轮开始前随机分配</small>
+                </div>
+                <div class="duck-random-grid">
+                    <div class="duck-side-box">
+                        <h4>A 侧（长胶带 B 右侧）</h4>
+                        <div class="duck-slots">
+                            <div class="duck-slot">
+                                <div class="duck-slot-label">位置 1（靠中线）</div>
+                                <div class="duck-badge" id="duckA1">?</div>
+                            </div>
+                            <div class="duck-slot">
+                                <div class="duck-slot-label">位置 2（靠端侧）</div>
+                                <div class="duck-badge" id="duckA2">?</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="duck-side-box">
+                        <h4>B 侧（长胶带 B 右侧）</h4>
+                        <div class="duck-slots">
+                            <div class="duck-slot">
+                                <div class="duck-slot-label">位置 1（靠中线）</div>
+                                <div class="duck-badge" id="duckB1">?</div>
+                            </div>
+                            <div class="duck-slot">
+                                <div class="duck-slot-label">位置 2（靠端侧）</div>
+                                <div class="duck-badge" id="duckB2">?</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="random-btn" onclick="randomizeDucks()">🎲 随机生成红/黄小鸭子位置 Randomize Ducks</button>
+            </section>
+
+            <!-- Challenge Timer -->
+            <section class="card">
+                <div class="card-title">
+                    <span>⏱️ 活动计时器</span>
+                    <small>启动灯控制序列 · 2 分钟 / 90 秒设置</small>
+                </div>
+                <div class="timer-mode-row">
+                    <button class="timer-mode-pill active" id="timerModeRun" onclick="setTimerMode('run')">2 分钟运行（120s 启动灯）</button>
+                    <button class="timer-mode-pill" id="timerModeSetup" onclick="setTimerMode('setup')">90 秒场地设置（Setup）</button>
+                </div>
+                <div class="timer-main">
+                    <div class="timer-display" id="timerDisplay">02:00.0</div>
+                    <div class="light-indicator" id="lightIndicator">
+                        <div class="start-light" id="startLight"></div>
+                        <span class="light-status-text" id="lightStatusText">待机 · 启动灯熄灭</span>
+                    </div>
+                </div>
+                <div class="timer-controls">
+                    <button class="timer-btn start" id="timerStartBtn" onclick="toggleTimer()">▶ 开始 Start</button>
+                    <button class="timer-btn reset" onclick="resetTimer()">↺ 重置 Reset</button>
+                    <button class="timer-btn mute" id="timerMuteBtn" onclick="toggleMute()">🔊 提示音：开</button>
+                </div>
+            </section>
+
+            <!-- Area 1: Midway -->
+            <section class="area midway-area" id="area-midway">
+                <div class="area-header">
+                    <div class="area-header-left">
+                        <h3>游园通道 <span class="game-tag">基础区 · 不计游戏项</span></h3>
+                        <small>Midway — 位于己方游园通道的道具</small>
+                    </div>
+                    <span class="subtotal" id="sub-midway">0</span>
+                </div>
+                <div class="area-tip">
+                    规则提示：须接触己方游园通道表面且未接触黑胶带（Botguy 除外）。启动盒、滚球前区（短胶带 1–2 之间）与鸭子池内的道具不计游园通道分。
+                </div>
+                <div class="area-content">
+                    <div class="score-item">
+                        <div class="item-name">绒球<small>Poms</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('midway_poms', -1)">−</button>
+                                <input type="number" id="midway_poms" min="0" max="50" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('midway_poms', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 1</span>
+                        </div>
+                        <div class="item-score" id="val-midway_poms">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">小鸭子<small>Small Ducks</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('midway_sducks', -1)">−</button>
+                                <input type="number" id="midway_sducks" min="0" max="10" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('midway_sducks', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 10</span>
+                        </div>
+                        <div class="item-score" id="val-midway_sducks">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">匹克球<small>Pickleballs</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('midway_pickle', -1)">−</button>
+                                <input type="number" id="midway_pickle" min="0" max="6" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('midway_pickle', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 10</span>
+                        </div>
+                        <div class="item-score" id="val-midway_pickle">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">飞镖球<small>Birdies / Darts</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('midway_darts', -1)">−</button>
+                                <input type="number" id="midway_darts" min="0" max="6" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('midway_darts', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 10</span>
+                        </div>
+                        <div class="item-score" id="val-midway_darts">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">红色圆环<small>Rings</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('midway_rings', -1)">−</button>
+                                <input type="number" id="midway_rings" min="0" max="12" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('midway_rings', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 10</span>
+                        </div>
+                        <div class="item-score" id="val-midway_rings">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">Botguy<small>Botguy（接触黑胶带仍计分）</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('midway_botguy', -1)">−</button>
+                                <input type="number" id="midway_botguy" min="0" max="1" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('midway_botguy', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 100</span>
+                        </div>
+                        <div class="item-score" id="val-midway_botguy">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">大鸭子<small>Large Ducks</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('midway_lducks', -1)">−</button>
+                                <input type="number" id="midway_lducks" min="0" max="2" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('midway_lducks', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 50</span>
+                        </div>
+                        <div class="item-score" id="val-midway_lducks">= 0</div>
+                    </div>
+                </div>
+                <div class="area-footer">
+                    <div><span class="total-text">小计 Subtotal</span><span class="total-value" id="tot-midway">0</span></div>
+                    <button class="area-reset-mini" onclick="resetSection('midway')">重置本区</button>
+                </div>
+            </section>
+
+            <!-- Area 2: Ring Pull Game -->
+            <section class="area" id="area-ringpull">
+                <div class="area-header">
+                    <div class="area-header-left">
+                        <h3>拉环游戏 <span class="game-tag">嘉年华游戏 1</span></h3>
+                        <small>Ring Pull Game</small>
+                    </div>
+                    <span class="subtotal" id="sub-ringpull">0</span>
+                </div>
+                <div class="area-tip">
+                    规则提示：拉下内侧红圆环，使外侧红圆环上升至距顶部 T 形接头 10.2cm 以内（到达或超过标记线）即得分，每侧仅计一次。
+                </div>
+                <div class="area-content">
+                    <div class="check-score-row" id="row-ringpull_done" onclick="toggleCheck('ringpull_done')">
+                        <div class="check-score-left">
+                            <div class="custom-checkbox" id="chk-ringpull_done"></div>
+                            <div class="item-name">拉过标记线<small>Pulled Past Mark（勾选框）</small></div>
+                        </div>
+                        <div class="check-score-points">+50 分</div>
+                    </div>
+                </div>
+                <div class="area-footer">
+                    <div><span class="total-text">小计 Subtotal</span><span class="total-value" id="tot-ringpull">0</span></div>
+                    <button class="area-reset-mini" onclick="resetSection('ringpull')">重置本区</button>
+                </div>
+            </section>
+
+            <!-- Area 3: Skee Ball Game -->
+            <section class="area" id="area-skeeball">
+                <div class="area-header">
+                    <div class="area-header-left">
+                        <h3>滚球游戏 <span class="game-tag">嘉年华游戏 2</span></h3>
+                        <small>Skee Ball Game</small>
+                    </div>
+                    <span class="subtotal" id="sub-skeeball">0</span>
+                </div>
+                <div class="area-tip">
+                    规则提示：匹克球须完整体积全部进入储存区方可计分；第一颗进入的匹克球同时触发释放 Botguy（落水池属于滚球游戏一部分，不单独计游戏数）。
+                </div>
+                <div class="area-content">
+                    <div class="score-item">
+                        <div class="item-name">进入储存区的匹克球<small>Pickleballs in Storage</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('skee_pickle', -1)">−</button>
+                                <input type="number" id="skee_pickle" min="0" max="6" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('skee_pickle', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 150</span>
+                        </div>
+                        <div class="item-score" id="val-skee_pickle">= 0</div>
+                    </div>
+                </div>
+                <div class="area-footer">
+                    <div><span class="total-text">小计 Subtotal</span><span class="total-value" id="tot-skeeball">0</span></div>
+                    <button class="area-reset-mini" onclick="resetSection('skeeball')">重置本区</button>
+                </div>
+            </section>
+
+            <!-- Area 4: Dart Throw Game -->
+            <section class="area" id="area-dartthrow">
+                <div class="area-header">
+                    <div class="area-header-left">
+                        <h3>掷飞镖游戏 <span class="game-tag">嘉年华游戏 3</span></h3>
+                        <small>Dart Throw Game</small>
+                    </div>
+                    <span class="subtotal" id="sub-dartthrow">0</span>
+                </div>
+                <div class="area-tip">
+                    规则提示：飞镖球由靶板磁铁（共 3 块）吸附固定，且轮次结束时未接触任何机器人即计分。
+                </div>
+                <div class="area-content">
+                    <div class="score-item">
+                        <div class="item-name">吸附在靶板上的飞镖球<small>Birdies/Darts on Board</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('dart_board', -1)">−</button>
+                                <input type="number" id="dart_board" min="0" max="6" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('dart_board', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 200</span>
+                        </div>
+                        <div class="item-score" id="val-dart_board">= 0</div>
+                    </div>
+                </div>
+                <div class="area-footer">
+                    <div><span class="total-text">小计 Subtotal</span><span class="total-value" id="tot-dartthrow">0</span></div>
+                    <button class="area-reset-mini" onclick="resetSection('dartthrow')">重置本区</button>
+                </div>
+            </section>
+
+            <!-- Area 5: Ring a Bottle Game -->
+            <section class="area" id="area-ringbottle">
+                <div class="area-header">
+                    <div class="area-header-left">
+                        <h3>套瓶游戏 <span class="game-tag">嘉年华游戏 4</span></h3>
+                        <small>Ring a Bottle Game</small>
+                    </div>
+                    <span class="subtotal" id="sub-ringbottle">0</span>
+                </div>
+                <div class="area-tip">
+                    规则提示：圆环突破瓶颈空间计“套在瓶颈上”；位于 4B 表面且接触蓝瓶计“紧贴瓶身”。结束时圆环不得接触机器人。
+                </div>
+                <div class="area-content">
+                    <div class="score-item">
+                        <div class="item-name">套在瓶颈上的红色圆环<small>Rings on Bottle Necks</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('bottle_neck', -1)">−</button>
+                                <input type="number" id="bottle_neck" min="0" max="12" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('bottle_neck', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 200</span>
+                        </div>
+                        <div class="item-score" id="val-bottle_neck">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">紧贴瓶身的红色圆环<small>Rings Next to a Bottle</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('bottle_next', -1)">−</button>
+                                <input type="number" id="bottle_next" min="0" max="12" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('bottle_next', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 50</span>
+                        </div>
+                        <div class="item-score" id="val-bottle_next">= 0</div>
+                    </div>
+                </div>
+                <div class="area-footer">
+                    <div><span class="total-text">小计 Subtotal</span><span class="total-value" id="tot-ringbottle">0</span></div>
+                    <button class="area-reset-mini" onclick="resetSection('ringbottle')">重置本区</button>
+                </div>
+            </section>
+
+            <!-- Area 6: Prize Pond Game -->
+            <section class="area" id="area-prizepond">
+                <div class="area-header">
+                    <div class="area-header-left">
+                        <h3>奖品池游戏 <span class="game-tag">嘉年华游戏 5</span></h3>
+                        <small>Prize Pond Game</small>
+                    </div>
+                    <span class="subtotal" id="sub-prizepond">0</span>
+                </div>
+                <div class="area-tip">
+                    规则提示：顶部 5 个方格开口各自独立判定。单格内 ≥2 个同色绒球且无异色视为已分类；伴有同色小鸭子（且无异色小鸭子）则绒球按 20 分计，每只配对小鸭子另计 50 分。
+                </div>
+                <div class="area-content">
+                    <div class="score-item">
+                        <div class="item-name">未分类绒球<small>Unsorted Poms</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('pond_unsorted', -1)">−</button>
+                                <input type="number" id="pond_unsorted" min="0" max="50" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('pond_unsorted', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 2</span>
+                        </div>
+                        <div class="item-score" id="val-pond_unsorted">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">已分类绒球，无配对小鸭子<small>Sorted Poms, No Duck</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('pond_sorted_noduck', -1)">−</button>
+                                <input type="number" id="pond_sorted_noduck" min="0" max="50" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('pond_sorted_noduck', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 10</span>
+                        </div>
+                        <div class="item-score" id="val-pond_sorted_noduck">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">已分类绒球，有配对小鸭子<small>Sorted Poms, Matching Duck</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('pond_sorted_duck', -1)">−</button>
+                                <input type="number" id="pond_sorted_duck" min="0" max="50" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('pond_sorted_duck', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 20</span>
+                        </div>
+                        <div class="item-score" id="val-pond_sorted_duck">= 0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="item-name">配对小鸭子<small>Matching Small Ducks</small></div>
+                        <div class="item-input">
+                            <div class="input-with-buttons">
+                                <button class="input-btn minus" onclick="stepInput('pond_ducks', -1)">−</button>
+                                <input type="number" id="pond_ducks" min="0" max="10" value="0" onchange="onInputChange()">
+                                <button class="input-btn" onclick="stepInput('pond_ducks', 1)">+</button>
+                            </div>
+                            <span class="multiplier">× 50</span>
+                        </div>
+                        <div class="item-score" id="val-pond_ducks">= 0</div>
+                    </div>
+                </div>
+                <div class="area-footer">
+                    <div><span class="total-text">小计 Subtotal</span><span class="total-value" id="tot-prizepond">0</span></div>
+                    <button class="area-reset-mini" onclick="resetSection('prizepond')">重置本区</button>
+                </div>
+            </section>
+
+            <!-- Area 7: Cup Stack Game -->
+            <section class="area" id="area-cupstack">
+                <div class="area-header">
+                    <div class="area-header-left">
+                        <h3>叠杯游戏 <span class="game-tag">嘉年华游戏 6</span></h3>
+                        <small>Cup Stack Game（豁免黑胶带规则）</small>
+                    </div>
+                    <span class="subtotal" id="sub-cupstack">0</span>
+                </div>
+                <div class="area-tip">
+                    规则提示：勾选对应完成项，并选择参与叠杯/套杯的杯子总数作为乘数。独立叠杯固定为 3 个杯子（底部 2 个 + 顶部 1 个金字塔状，结束时不得接触机器人）。
+                </div>
+                <div class="area-content">
+                    <div class="check-score-row" id="row-cup_nested" onclick="toggleCheck('cup_nested')">
+                        <div class="check-score-left">
+                            <div class="custom-checkbox" id="chk-cup_nested"></div>
+                            <div class="item-name">套杯<small>Nested（杯子同向嵌套，至少 1 个接触己方表面）</small></div>
+                        </div>
+                        <div class="check-score-points">200 分</div>
+                    </div>
+                    <div class="check-score-row" id="row-cup_nested_up" onclick="toggleCheck('cup_nested_up')">
+                        <div class="check-score-left">
+                            <div class="custom-checkbox" id="chk-cup_nested_up"></div>
+                            <div class="item-name">杯口朝上套杯<small>Nested, Open End Up（杯底着地、杯口朝上）</small></div>
+                        </div>
+                        <div class="check-score-points">300 分</div>
+                    </div>
+                    <div class="check-score-row" id="row-cup_freestanding" onclick="toggleCheck('cup_freestanding')">
+                        <div class="check-score-left">
+                            <div class="custom-checkbox" id="chk-cup_freestanding"></div>
+                            <div class="item-name">独立叠杯（3 个）<small>Free-Standing Stack (3)（下 2 上 1 稳固站立）</small></div>
+                        </div>
+                        <div class="check-score-points">600 分</div>
+                    </div>
+
+                    <div class="multiplier-section">
+                        <h4>乘数 Multiplier</h4>
+                        <div class="multiplier-row">
+                            <label>参与叠杯/套杯的杯子数<small># of Cups in Stack（× 杯子数）</small></label>
+                            <div class="button-group" id="cupCountBtns">
+                                <button class="btn-option active" onclick="setCupCount(0)">0</button>
+                                <button class="btn-option" onclick="setCupCount(1)">1</button>
+                                <button class="btn-option" onclick="setCupCount(2)">2</button>
+                                <button class="btn-option" onclick="setCupCount(3)">3</button>
+                                <button class="btn-option" onclick="setCupCount(4)">4</button>
+                                <button class="btn-option" onclick="setCupCount(5)">5</button>
+                                <button class="btn-option" onclick="setCupCount(6)">6</button>
+                            </div>
+                        </div>
+                        <div class="cup-warn" id="cupWarn">⚠️ 已勾选叠杯项，请选择参与该叠杯/套杯的杯子数量（如 2 或 3）。</div>
+                    </div>
+                </div>
+                <div class="area-footer">
+                    <div>
+                        <span class="total-text">小计 (<span id="cupBaseDisp">0</span> × <span id="cupMultDisp">0</span>)</span>
+                        <span class="total-value" id="tot-cupstack">0</span>
+                    </div>
+                    <button class="area-reset-mini" onclick="resetSection('cupstack')">重置本区</button>
+                </div>
+            </section>
+
+            <!-- Total Score Summary -->
+            <section class="total-score" id="summarySection">
+                <h2 id="totalScoreTitle">全部区域汇总 · 积分挑战（A 侧 + B 侧）</h2>
+
+                <!-- Active Side Formula -->
+                <div class="formula-box">
+                    <div class="formula-row">
+                        <div class="formula-part">
+                            <span class="f-label"><span id="formulaSideName">A 侧</span>各项合计之和</span>
+                            <span class="f-val" id="formulaSum">0</span>
+                        </div>
+                        <span class="formula-op">×</span>
+                        <div class="formula-part">
+                            <span class="f-label">完成游戏项数（0按×1）</span>
+                            <span class="f-val" id="formulaGames">0 (×1)</span>
+                        </div>
+                        <span class="formula-op">=</span>
+                        <div class="formula-part highlight">
+                            <span class="f-label"><span id="formulaSideName2">A 侧</span>总分</span>
+                            <span class="f-val" id="formulaSideTotal">0</span>
+                        </div>
+                    </div>
+                    <div class="games-pills" id="gamesPills">
+                        <span class="game-pill" id="pill-ringpull" onclick="scrollToArea('area-ringpull')">拉环</span>
+                        <span class="game-pill" id="pill-skeeball" onclick="scrollToArea('area-skeeball')">滚球</span>
+                        <span class="game-pill" id="pill-dartthrow" onclick="scrollToArea('area-dartthrow')">掷飞镖</span>
+                        <span class="game-pill" id="pill-ringbottle" onclick="scrollToArea('area-ringbottle')">套瓶</span>
+                        <span class="game-pill" id="pill-prizepond" onclick="scrollToArea('area-prizepond')">奖品池</span>
+                        <span class="game-pill" id="pill-cupstack" onclick="scrollToArea('area-cupstack')">叠杯</span>
+                    </div>
+                </div>
+
+                <!-- Side A vs Side B Cards -->
+                <div class="duel-scores">
+                    <div class="duel-field editing" id="summaryCardA" onclick="switchField('A')">
+                        <h3>A 侧 Side A</h3>
+                        <div class="score" id="summaryScoreA">0</div>
+                        <div class="meta" id="summaryMetaA">完成 0 项游戏 · 点击切换编辑</div>
+                    </div>
+                    <div class="duel-field" id="summaryCardB" onclick="switchField('B')">
+                        <h3>B 侧 Side B</h3>
+                        <div class="score" id="summaryScoreB">0</div>
+                        <div class="meta" id="summaryMetaB">完成 0 项游戏 · 点击切换编辑</div>
+                    </div>
+                </div>
+
+                <!-- Combined Score (Seeding Mode) -->
+                <div class="total-combined" id="seedingCombinedBox">
+                    <h3>全场总分 Total Score (A + B)</h3>
+                    <div class="score" id="combinedTotalScore">0</div>
+                </div>
+
+                <!-- Tie Breaker Info (DE Mode when tied) -->
+                <div class="tie-breaker-box" id="tieBreakerBox"></div>
+
+                <!-- Breakdown Grid -->
+                <div class="score-breakdown">
+                    <h3>当前侧（<span id="breakdownSideLabel">A 侧</span>）各区域得分明细（点击跳转）</h3>
+                    <div class="breakdown-grid">
+                        <div class="breakdown-item" onclick="scrollToArea('area-midway')">
+                            <span class="label">游园通道<small>Midway（不计游戏项）</small></span>
+                            <span class="value" id="bd-midway">0</span>
+                        </div>
+                        <div class="breakdown-item" onclick="scrollToArea('area-ringpull')">
+                            <span class="label">拉环游戏<small>Ring Pull Game</small></span>
+                            <span class="value" id="bd-ringpull">0</span>
+                        </div>
+                        <div class="breakdown-item" onclick="scrollToArea('area-skeeball')">
+                            <span class="label">滚球游戏<small>Skee Ball Game</small></span>
+                            <span class="value" id="bd-skeeball">0</span>
+                        </div>
+                        <div class="breakdown-item" onclick="scrollToArea('area-dartthrow')">
+                            <span class="label">掷飞镖游戏<small>Dart Throw Game</small></span>
+                            <span class="value" id="bd-dartthrow">0</span>
+                        </div>
+                        <div class="breakdown-item" onclick="scrollToArea('area-ringbottle')">
+                            <span class="label">套瓶游戏<small>Ring a Bottle Game</small></span>
+                            <span class="value" id="bd-ringbottle">0</span>
+                        </div>
+                        <div class="breakdown-item" onclick="scrollToArea('area-prizepond')">
+                            <span class="label">奖品池游戏<small>Prize Pond Game</small></span>
+                            <span class="value" id="bd-prizepond">0</span>
+                        </div>
+                        <div class="breakdown-item" onclick="scrollToArea('area-cupstack')">
+                            <span class="label">叠杯游戏<small>Cup Stack Game</small></span>
+                            <span class="value" id="bd-cupstack">0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="action-row">
+                <button class="reset-btn secondary" onclick="resetCurrentSide()">重置当前侧 Reset Side</button>
+                <button class="reset-btn" onclick="resetAllSides()">重置全场数据 Reset All</button>
+            </div>
+
+            <div class="rules-footer">
+                依据《2027 Botball 任务说明》英文原版 v1.5 制作 · 纯本地运行，数据自动暂存于浏览器本地。
+            </div>
+        </main>
+
+        <!-- ==================== TAB 2: FIELD SETUP CHECKLIST ==================== -->
+        <section id="panelChecklist" class="tab-panel">
+            <!-- Progress Card -->
+            <div class="checklist-progress-card">
+                <div class="progress-top">
+                    <div class="progress-title">📋 2027 场地道具摆放核对单（每轮开始前核查）</div>
+                    <div class="progress-actions">
+                        <button class="mini-btn" onclick="setAllChecklist(true)">✓ 全部勾选</button>
+                        <button class="mini-btn danger" onclick="setAllChecklist(false)">↺ 清空重置</button>
+                    </div>
+                </div>
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="checklistBarFill"></div>
+                </div>
+                <div class="progress-status">
+                    <span id="checklistProgressText">已核对 0 / 12 项</span>
+                    <span id="checklistPercentText">0%</span>
+                </div>
+            </div>
+
+            <!-- Reference Diagrams Gallery -->
+            <div class="card">
+                <div class="card-title">
+                    <span>🗺️ 全场参考图纸（点击查看大图）</span>
+                    <small>Field Reference Diagrams</small>
+                </div>
+                <div class="ref-gallery">
+                    <div class="ref-thumb" onclick="openLightbox('assets/overview.jpg', '图 1：2027 Botball 场地三维全景图')">
+                        <img src="assets/overview.jpg" alt="场地全景图">
+                        <span>场地全景图</span>
+                    </div>
+                    <div class="ref-thumb" onclick="openLightbox('assets/pieces_positions.jpg', '图 3：道具初始位置与公制尺寸示意图')">
+                        <img src="assets/pieces_positions.jpg" alt="初始位置与尺寸">
+                        <span>初始位置与尺寸</span>
+                    </div>
+                    <div class="ref-thumb" onclick="openLightbox('assets/scoring_pieces.jpg', '图 1b：2027 得分道具俯瞰标注图')">
+                        <img src="assets/scoring_pieces.jpg" alt="得分道具标注">
+                        <span>得分道具标注</span>
+                    </div>
+                    <div class="ref-thumb" onclick="openLightbox('assets/areas.png', '图 2：场地分区俯视图（己方位于下方）')">
+                        <img src="assets/areas.png" alt="场地分区俯视图">
+                        <span>场地分区图</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Group 1: Center Shared Zone -->
+            <div class="checklist-group-title">一、中央共享区（鸭子池 · 落水池 · 套瓶区 · 中央方盒）</div>
+
+            <div class="check-card" data-check-id="c1">
+                <div class="check-card-box" onclick="toggleChecklistItem('c1')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c1')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">1. 落水池 · Botguy 吉祥物复位</span>
+                        <span class="qty-badge">共 1 个</span>
+                    </div>
+                    <div class="check-card-desc">
+                        将 <strong>Botguy</strong> 放置于场地中央 <strong>5B 落水池</strong> 的 PVC 释放机构上方，确认卡扣与连杆已完全复位，不会自行滑落。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_botguy.jpg', '1. 落水池 Botguy 初始位置')">
+                    <img src="assets/check_botguy.jpg" alt="落水池 Botguy">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <div class="check-card" data-check-id="c2">
+                <div class="check-card-box" onclick="toggleChecklistItem('c2')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c2')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">2. 套瓶区 · 蓝色塑料瓶</span>
+                        <span class="qty-badge">共 9 个（3×3 网格）</span>
+                    </div>
+                    <div class="check-card-desc">
+                        在场地正中央 <strong>4B 套瓶区</strong> 的 3 × 3（共 9 个 <strong>6.35cm × 6.35cm</strong> 方格）内，每格正中立放 1 个蓝色塑料瓶。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_bottles.jpg', '2. 套瓶区 9 个蓝色塑料瓶')">
+                    <img src="assets/check_bottles.jpg" alt="套瓶区蓝色塑料瓶">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <div class="check-card" data-check-id="c3">
+                <div class="check-card-box" onclick="toggleChecklistItem('c3')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c3')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">3. 中央方盒 3A · 大鸭子</span>
+                        <span class="qty-badge">共 2 只</span>
+                    </div>
+                    <div class="check-card-desc">
+                        将 <strong>2 只大鸭子</strong> 放在 <strong>3A 方盒顶部</strong>（掷飞镖靶板上方），分别居中位于方盒两侧边缘。同时检查侧面掷飞镖靶板上无残留飞镖球。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_large_ducks.jpg', '3. 3A 方盒顶部 2 只大鸭子')">
+                    <img src="assets/check_large_ducks.jpg" alt="3A方盒大鸭子">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <div class="check-card" data-check-id="c4">
+                <div class="check-card-box" onclick="toggleChecklistItem('c4')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c4')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">4. 鸭子池 · 匹克球与 3 色小鸭子</span>
+                        <span class="qty-badge">2 组（2 球 + 6 小鸭）</span>
+                    </div>
+                    <div class="check-card-desc">
+                        在鸭子池两半区域的纵横正中央（距端侧 PVC <strong>33cm</strong>、距两侧 PVC 各 <strong>12.7cm</strong>）各放 <strong>1 颗粉色匹克球</strong>，并用 <strong>紫色、蓝色、绿色 3 只小鸭子</strong> 紧贴围放固定。两半区域的摆放朝向相同。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_duck_pond.jpg', '4. 鸭子池匹克球与 3 色小鸭子（33cm / 12.7cm）')">
+                    <img src="assets/check_duck_pond.jpg" alt="鸭子池摆放">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <!-- Group 2: Long Tape B & Uprights -->
+            <div class="checklist-group-title">二、长胶带 B 道具与 7 号立柱（A 侧 & B 侧均需核对）</div>
+
+            <div class="check-card" data-check-id="c5">
+                <div class="check-card-box" onclick="toggleChecklistItem('c5')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c5')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">5. 长胶带 B 左侧 · 蓝绿绒球堆与黑杯飞镖球</span>
+                        <span class="qty-badge">每侧 5 组（间隔 15.2cm）</span>
+                    </div>
+                    <div class="check-card-desc">
+                        沿长胶带 B 居中摆放，从距端侧 PVC 内缘 <strong>15.2cm</strong> 起每隔 <strong>15.2cm</strong> 放一组，向横向中线依次为：<br>
+                        ① 绒球堆（底 4 蓝 + 顶 1 绿）<br>
+                        ② 黑色塑料杯（杯顶放 1 个飞镖球）<br>
+                        ③ 绒球堆（底 4 绿 + 顶 1 蓝）<br>
+                        ④ 黑色塑料杯（杯顶放 1 个飞镖球）<br>
+                        ⑤ 黑色塑料杯（<strong>不放飞镖球</strong>，最靠近横向中线）
+                    </div>
+                    <div class="check-card-note">
+                        颜色区分：一侧使用 <strong>3 个白色飞镖球</strong>，另一侧使用 <strong>3 个黄色飞镖球</strong>（第 3 个放启动盒内）。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_tape_b_left.jpg', '5. 长胶带 B 左侧：蓝绿绒球堆 + 黑杯与飞镖球')">
+                    <img src="assets/check_tape_b_left.jpg" alt="长胶带B左侧">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <div class="check-card" data-check-id="c6">
+                <div class="check-card-box" onclick="toggleChecklistItem('c6')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c6')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">6. 长胶带 B 右侧 · 黄紫红绒球堆与随机小鸭子</span>
+                        <span class="qty-badge">每侧 5 组（间隔 15.2cm）</span>
+                    </div>
+                    <div class="check-card-desc">
+                        从最靠近横向中线胶带起，每隔 <strong>15.2cm</strong> 居中向远端依次摆放：<br>
+                        ① 绒球堆（底 4 黄 + 顶 1 紫）<br>
+                        ② 绒球堆（底 4 紫 + 顶 1 黄）<br>
+                        ③ <strong>小鸭子（红或黄 · 随机）</strong><br>
+                        ④ 绒球堆（底 4 红 + 顶 1 红）<br>
+                        ⑤ <strong>小鸭子（红或黄 · 随机</strong>，距端侧 PVC 15.2cm）
+                    </div>
+                    <div class="inline-duck-preview">
+                        <span id="checklistDuckSummary">当前随机结果：尚未随机</span>
+                        <button class="mini-btn" onclick="event.stopPropagation(); randomizeDucks();">🎲 立即随机</button>
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_tape_b_right.jpg', '6. 长胶带 B 右侧：黄紫红绒球堆 + 随机红黄小鸭子')">
+                    <img src="assets/check_tape_b_right.jpg" alt="长胶带B右侧">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <div class="check-card" data-check-id="c7">
+                <div class="check-card-box" onclick="toggleChecklistItem('c7')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c7')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">7. 7 号立柱 · 红色圆环</span>
+                        <span class="qty-badge">4 柱 × 2 环 = 8 个</span>
+                    </div>
+                    <div class="check-card-desc">
+                        长胶带 B 两端各有一根 <strong>7 号立柱</strong>（高约 20.3cm 的竖直 PVC 管），全场共 4 根；每根立柱上套放 <strong>2 个红色圆环</strong>。确认其中一侧的 6 个红圆环已有黑色侧别标记。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_rings_upright.jpg', '7. 7 号立柱套放 2 个红色圆环')">
+                    <img src="assets/check_rings_upright.jpg" alt="7号立柱红圆环">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <!-- Group 3: Starting Boxes & Side Mechanisms -->
+            <div class="checklist-group-title">三、两侧机关与启动盒初始道具（A 侧 & B 侧均需核对）</div>
+
+            <div class="check-card" data-check-id="c8">
+                <div class="check-card-box" onclick="toggleChecklistItem('c8')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c8')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">8. 拉环装置 · 红色圆环复位</span>
+                        <span class="qty-badge">每侧 2 环（共 4 个）</span>
+                    </div>
+                    <div class="check-card-desc">
+                        检查短胶带 2 端头的 <strong>14 号立柱</strong>（高 38.1cm）：<strong>内侧红色圆环</strong>须位于最上方并紧贴顶部 T 形接头；<strong>外侧红色圆环</strong>自然垂挂在最下方。确认距顶部 <strong>10.2cm</strong> 的得分标记线清晰可见。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_ring_pull.jpg', '8. 拉环装置初始位置（内侧在上、外侧在下）')">
+                    <img src="assets/check_ring_pull.jpg" alt="拉环装置">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <div class="check-card" data-check-id="c9">
+                <div class="check-card-box" onclick="toggleChecklistItem('c9')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c9')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">9. 滚球支架 · 粉色匹克球</span>
+                        <span class="qty-badge">每侧 1 颗（共 2 颗）</span>
+                    </div>
+                    <div class="check-card-desc">
+                        在启动盒外侧 PVC 边沿、靠近奖品池一侧的 <strong>21 号管接头（滚球支架）</strong> 上，稳妥托放 <strong>1 颗粉色匹克球</strong>。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_start_box_props.jpg', '9 & 10. 滚球支架匹克球 + 启动盒初始道具')">
+                    <img src="assets/check_start_box_props.jpg" alt="滚球支架与启动盒道具">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <div class="check-card" data-check-id="c10">
+                <div class="check-card-box" onclick="toggleChecklistItem('c10')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c10')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">10. 启动盒初始道具 · 第 3 颗匹克球与第 3 个飞镖球</span>
+                        <span class="qty-badge">每侧 1 球 + 1 镖</span>
+                    </div>
+                    <div class="check-card-desc">
+                        每侧的<strong>第 3 颗粉色匹克球</strong>与<strong>第 3 个飞镖球</strong>初始放置在己方<strong>启动盒内</strong>（可直接接触启动盒表面，或放在完全位于启动盒内的机器人上；单台机器人可同时携带两件）。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_start_box_props.jpg', '10. 启动盒内第 3 颗匹克球与第 3 个飞镖球')">
+                    <img src="assets/check_start_box_props.jpg" alt="启动盒道具">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <!-- Group 4: Final Verification -->
+            <div class="checklist-group-title">四、区域清空与道具总数终检</div>
+
+            <div class="check-card" data-check-id="c11">
+                <div class="check-card-box" onclick="toggleChecklistItem('c11')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c11')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">11. 滚球储存区与奖品池清空核查</span>
+                        <span class="qty-badge">两侧清空</span>
+                    </div>
+                    <div class="check-card-desc">
+                        确认 A/B 两侧<strong>滚球斜坡与储存区（2A）</strong>内无残留匹克球；确认两侧<strong>奖品池（1B，5 个 7.6cm × 7.6cm 开口）</strong>内已彻底清空，无遗留绒球或小鸭子。
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/check_prize_pond.jpg', '11. 奖品池 5 个开口清空核查')">
+                    <img src="assets/check_prize_pond.jpg" alt="奖品池">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+
+            <div class="check-card" data-check-id="c12">
+                <div class="check-card-box" onclick="toggleChecklistItem('c12')"></div>
+                <div class="check-card-body" onclick="toggleChecklistItem('c12')">
+                    <div class="check-card-head">
+                        <span class="check-card-title">12. 全场得分道具总数核验</span>
+                        <span class="qty-badge">9 类道具</span>
+                    </div>
+                    <div class="check-card-desc">
+                        快速复核全场道具是否齐全无遗漏（共 102 件）：
+                        <div class="inventory-grid">
+                            <div class="inv-pill"><span>Botguy</span><strong>1</strong></div>
+                            <div class="inv-pill"><span>黑色塑料杯</span><strong>6</strong></div>
+                            <div class="inv-pill"><span>飞镖球（白3/黄3）</span><strong>6</strong></div>
+                            <div class="inv-pill"><span>红色圆环</span><strong>12</strong></div>
+                            <div class="inv-pill"><span>小鸭子（5色×2）</span><strong>10</strong></div>
+                            <div class="inv-pill"><span>大鸭子</span><strong>2</strong></div>
+                            <div class="inv-pill"><span>粉色匹克球</span><strong>6</strong></div>
+                            <div class="inv-pill"><span>蓝色塑料瓶</span><strong>9</strong></div>
+                            <div class="inv-pill"><span>绒球（5色×10）</span><strong>50</strong></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="check-card-img-wrap" onclick="openLightbox('assets/scoring_pieces.jpg', '12. 全场得分道具俯瞰标注图')">
+                    <img src="assets/scoring_pieces.jpg" alt="全场道具标注图">
+                    <span class="zoom-hint">🔍 放大</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Floating Live Score Bar (Score Sheet Tab Only) -->
+    <div class="floating-bar" id="floatingBar">
+        <div class="floating-info">
+            <span class="floating-metric">当前 <strong id="floatSide">A 侧</strong></span>
+            <span class="floating-metric">游戏 <strong id="floatGames">0/6</strong></span>
+            <span class="floating-metric" id="floatMainLabel">全场总分 <strong id="floatMainScore">0</strong></span>
+        </div>
+        <button class="floating-jump-btn" onclick="scrollToArea('summarySection')">↓ 查看汇总</button>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()" aria-label="关闭">×</button>
+        <img id="lightboxImg" src="" alt="" onclick="event.stopPropagation()">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+
+    <script>
+        // ==================== State Management ====================
+        const STORAGE_KEY = 'botball_2027_scoresheet_v1';
+
+        const DEFAULT_SIDE = () => ({
+            midway_poms: 0,
+            midway_sducks: 0,
+            midway_pickle: 0,
+            midway_darts: 0,
+            midway_rings: 0,
+            midway_botguy: 0,
+            midway_lducks: 0,
+            ringpull_done: false,
+            skee_pickle: 0,
+            dart_board: 0,
+            bottle_neck: 0,
+            bottle_next: 0,
+            pond_unsorted: 0,
+            pond_sorted_noduck: 0,
+            pond_sorted_duck: 0,
+            pond_ducks: 0,
+            cup_nested: false,
+            cup_nested_up: false,
+            cup_freestanding: false,
+            cup_count: 0
+        });
+
+        let state = {
+            activeTab: 'score',
+            mode: 'seeding', // 'seeding' | 'de'
+            currentField: 'A', // 'A' | 'B'
+            sides: {
+                A: DEFAULT_SIDE(),
+                B: DEFAULT_SIDE()
+            },
+            ducks: {
+                A: null, // ['red','yellow'] or ['yellow','red']
+                B: null
+            },
+            checklist: {} // { c1: true, ... }
+        };
+
+        const CHECKLIST_IDS = ['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11','c12'];
+
+        const NUM_FIELDS = [
+            { id: 'midway_poms', pts: 1, max: 50 },
+            { id: 'midway_sducks', pts: 10, max: 10 },
+            { id: 'midway_pickle', pts: 10, max: 6 },
+            { id: 'midway_darts', pts: 10, max: 6 },
+            { id: 'midway_rings', pts: 10, max: 12 },
+            { id: 'midway_botguy', pts: 100, max: 1 },
+            { id: 'midway_lducks', pts: 50, max: 2 },
+            { id: 'skee_pickle', pts: 150, max: 6 },
+            { id: 'dart_board', pts: 200, max: 6 },
+            { id: 'bottle_neck', pts: 200, max: 12 },
+            { id: 'bottle_next', pts: 50, max: 12 },
+            { id: 'pond_unsorted', pts: 2, max: 50 },
+            { id: 'pond_sorted_noduck', pts: 10, max: 50 },
+            { id: 'pond_sorted_duck', pts: 20, max: 50 },
+            { id: 'pond_ducks', pts: 50, max: 10 }
+        ];
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (saved.mode === 'seeding' || saved.mode === 'de') state.mode = saved.mode;
+                if (saved.currentField === 'A' || saved.currentField === 'B') state.currentField = saved.currentField;
+                if (saved.sides && saved.sides.A) state.sides.A = { ...DEFAULT_SIDE(), ...saved.sides.A };
+                if (saved.sides && saved.sides.B) state.sides.B = { ...DEFAULT_SIDE(), ...saved.sides.B };
+                if (saved.ducks) state.ducks = saved.ducks;
+                if (saved.checklist) state.checklist = saved.checklist;
+            } catch (e) {
+                console.warn('Failed to load saved state:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                // ignore storage quota errors
+            }
+        }
+
+        // ==================== Scoring Calculation ====================
+        function computeSide(d) {
+            const midway =
+                d.midway_poms * 1 +
+                d.midway_sducks * 10 +
+                d.midway_pickle * 10 +
+                d.midway_darts * 10 +
+                d.midway_rings * 10 +
+                d.midway_botguy * 100 +
+                d.midway_lducks * 50;
+
+            const ringpull = d.ringpull_done ? 50 : 0;
+            const skeeball = d.skee_pickle * 150;
+            const dartthrow = d.dart_board * 200;
+            const ringbottle = d.bottle_neck * 200 + d.bottle_next * 50;
+            const prizepond =
+                d.pond_unsorted * 2 +
+                d.pond_sorted_noduck * 10 +
+                d.pond_sorted_duck * 20 +
+                d.pond_ducks * 50;
+
+            const cupBase =
+                (d.cup_nested ? 200 : 0) +
+                (d.cup_nested_up ? 300 : 0) +
+                (d.cup_freestanding ? 600 : 0);
+            const cupstack = cupBase * (d.cup_count || 0);
+
+            const games = {
+                ringpull: ringpull > 0,
+                skeeball: skeeball > 0,
+                dartthrow: dartthrow > 0,
+                ringbottle: ringbottle > 0,
+                prizepond: prizepond > 0,
+                cupstack: cupstack > 0
+            };
+
+            const gamesPlayed = Object.values(games).filter(Boolean).length;
+            const sumOfTotals = midway + ringpull + skeeball + dartthrow + ringbottle + prizepond + cupstack;
+            const sideMultiplier = gamesPlayed > 0 ? gamesPlayed : 1;
+            const sideTotal = sumOfTotals * sideMultiplier;
+
+            // Tie-breaker metrics (per official 2027 rules)
+            const freeStandingScore = d.cup_freestanding ? 600 * (d.cup_count || 0) : 0;
+            const nestedScore = ((d.cup_nested ? 200 : 0) + (d.cup_nested_up ? 300 : 0)) * (d.cup_count || 0);
+            const prizePondSortedScore =
+                d.pond_sorted_noduck * 10 +
+                d.pond_sorted_duck * 20 +
+                d.pond_ducks * 50;
+
+            return {
+                midway,
+                ringpull,
+                skeeball,
+                dartthrow,
+                ringbottle,
+                prizepond,
+                cupBase,
+                cupstack,
+                games,
+                gamesPlayed,
+                sumOfTotals,
+                sideMultiplier,
+                sideTotal,
+                tie: {
+                    gamesPlayed,
+                    freeStandingScore,
+                    nestedScore,
+                    ringbottle,
+                    prizePondSortedScore,
+                    skeePickle: d.skee_pickle,
+                    hasBotguy: d.midway_botguy > 0 ? 1 : 0
+                }
+            };
+        }
+
+        function evaluateTieBreaker(resA, resB) {
+            const checks = [
+                { key: 'gamesPlayed', label: '1. 完成的不同嘉年华游戏项目数' },
+                { key: 'freeStandingScore', label: '2. 独立叠杯得分' },
+                { key: 'nestedScore', label: '3. 套杯得分' },
+                { key: 'ringbottle', label: '4. 套瓶游戏得分' },
+                { key: 'prizePondSortedScore', label: '5. 奖品池已分类道具得分' },
+                { key: 'skeePickle', label: '6. 滚球储存区计分匹克球数量' },
+                { key: 'hasBotguy', label: '7. Botguy 位于己方一侧' }
+            ];
+            for (const c of checks) {
+                const a = resA.tie[c.key];
+                const b = resB.tie[c.key];
+                if (a !== b) {
+                    const winner = a > b ? 'A 侧' : 'B 侧';
+                    return {
+                        winner: a > b ? 'A' : 'B',
+                        text: `⚖️ 平局判定生效（${c.label}）：A 侧 ${a} vs B 侧 ${b} → <strong>${winner}胜出</strong>`
+                    };
+                }
+            }
+            return {
+                winner: null,
+                text: '⚖️ 双方得分及前 7 项平局条件均一致：请依据第 8 条“机器人距离 Botguy 最近”现场判定（终极轮则重来一轮）。'
+            };
+        }
+
+        // ==================== UI Rendering ====================
+        function syncInputsFromState() {
+            const d = state.sides[state.currentField];
+
+            NUM_FIELDS.forEach(f => {
+                const el = document.getElementById(f.id);
+                if (el) el.value = d[f.id] || 0;
+            });
+
+            ['ringpull_done', 'cup_nested', 'cup_nested_up', 'cup_freestanding'].forEach(key => {
+                const row = document.getElementById('row-' + key);
+                const chk = document.getElementById('chk-' + key);
+                const on = !!d[key];
+                row.classList.toggle('checked', on);
+                chk.textContent = on ? '✓' : '';
+            });
+
+            const cupBtns = document.querySelectorAll('#cupCountBtns .btn-option');
+            cupBtns.forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === (d.cup_count || 0));
+            });
+        }
+
+        function renderAll() {
+            const side = state.currentField;
+            const d = state.sides[side];
+            const resA = computeSide(state.sides.A);
+            const resB = computeSide(state.sides.B);
+            const cur = side === 'A' ? resA : resB;
+
+            // Update per-item values
+            NUM_FIELDS.forEach(f => {
+                const val = (d[f.id] || 0) * f.pts;
+                const el = document.getElementById('val-' + f.id);
+                if (el) el.textContent = '= ' + val;
+            });
+
+            // Update section subtotals & completed highlights
+            const sections = ['midway', 'ringpull', 'skeeball', 'dartthrow', 'ringbottle', 'prizepond', 'cupstack'];
+            sections.forEach(sec => {
+                document.getElementById('sub-' + sec).textContent = cur[sec];
+                document.getElementById('tot-' + sec).textContent = cur[sec];
+                document.getElementById('bd-' + sec).textContent = cur[sec];
+
+                if (sec !== 'midway') {
+                    const areaEl = document.getElementById('area-' + sec);
+                    areaEl.classList.toggle('game-completed', cur.games[sec]);
+                    const pillEl = document.getElementById('pill-' + sec);
+                    pillEl.classList.toggle('done', cur.games[sec]);
+                    pillEl.textContent = (cur.games[sec] ? '✓ ' : '') + pillEl.textContent.replace(/^✓\s*/, '');
+                }
+            });
+
+            // Cup stack details & warning
+            document.getElementById('cupBaseDisp').textContent = cur.cupBase;
+            document.getElementById('cupMultDisp').textContent = d.cup_count || 0;
+            document.getElementById('cupWarn').classList.toggle('show', cur.cupBase > 0 && (d.cup_count || 0) === 0);
+
+            // Formula box
+            const sideLabel = side === 'A' ? 'A 侧' : 'B 侧';
+            document.getElementById('formulaSideName').textContent = sideLabel;
+            document.getElementById('formulaSideName2').textContent = sideLabel;
+            document.getElementById('breakdownSideLabel').textContent = sideLabel;
+            document.getElementById('formulaSum').textContent = cur.sumOfTotals;
+            document.getElementById('formulaGames').textContent =
+                cur.gamesPlayed > 0 ? `${cur.gamesPlayed} 项 (×${cur.gamesPlayed})` : '0 项 (×1)';
+            document.getElementById('formulaSideTotal').textContent = cur.sideTotal;
+
+            // Top side switcher & summary cards
+            document.getElementById('topScoreA').textContent = resA.sideTotal;
+            document.getElementById('topScoreB').textContent = resB.sideTotal;
+            document.getElementById('topFieldBtnA').classList.toggle('active', side === 'A');
+            document.getElementById('topFieldBtnB').classList.toggle('active', side === 'B');
+
+            document.getElementById('summaryScoreA').textContent = resA.sideTotal;
+            document.getElementById('summaryScoreB').textContent = resB.sideTotal;
+            document.getElementById('summaryMetaA').textContent = `完成 ${resA.gamesPlayed}/6 项游戏` + (side === 'A' ? ' · 编辑中' : '');
+            document.getElementById('summaryMetaB').textContent = `完成 ${resB.gamesPlayed}/6 项游戏` + (side === 'B' ? ' · 编辑中' : '');
+
+            const cardA = document.getElementById('summaryCardA');
+            const cardB = document.getElementById('summaryCardB');
+            cardA.classList.toggle('editing', side === 'A');
+            cardB.classList.toggle('editing', side === 'B');
+            cardA.classList.remove('winner');
+            cardB.classList.remove('winner');
+
+            const tieBox = document.getElementById('tieBreakerBox');
+            tieBox.classList.remove('show');
+
+            const combined = resA.sideTotal + resB.sideTotal;
+            document.getElementById('combinedTotalScore').textContent = combined;
+
+            if (state.mode === 'seeding') {
+                document.getElementById('modeBtnSeeding').classList.add('active');
+                document.getElementById('modeBtnDe').classList.remove('active');
+                document.getElementById('seedingCombinedBox').style.display = 'block';
+                document.getElementById('totalScoreTitle').textContent = '全部区域汇总 · 积分挑战（A 侧 + B 侧）';
+                document.getElementById('navScoreBadge').textContent = combined + ' 分';
+                document.getElementById('floatMainLabel').innerHTML = `全场总分 <strong id="floatMainScore">${combined}</strong>`;
+            } else {
+                document.getElementById('modeBtnSeeding').classList.remove('active');
+                document.getElementById('modeBtnDe').classList.add('active');
+                document.getElementById('seedingCombinedBox').style.display = 'none';
+                document.getElementById('totalScoreTitle').textContent = '全部区域汇总 · 双败淘汰 / 正面对抗（A vs B）';
+                document.getElementById('navScoreBadge').textContent = `${resA.sideTotal} : ${resB.sideTotal}`;
+                document.getElementById('floatMainLabel').innerHTML = `A:B <strong id="floatMainScore">${resA.sideTotal} : ${resB.sideTotal}</strong>`;
+
+                if (resA.sideTotal > resB.sideTotal) {
+                    cardA.classList.add('winner');
+                } else if (resB.sideTotal > resA.sideTotal) {
+                    cardB.classList.add('winner');
+                } else if (resA.sideTotal > 0) {
+                    const tb = evaluateTieBreaker(resA, resB);
+                    if (tb.winner === 'A') cardA.classList.add('winner');
+                    if (tb.winner === 'B') cardB.classList.add('winner');
+                    tieBox.innerHTML = tb.text;
+                    tieBox.classList.add('show');
+                }
+            }
+
+            // Floating bar
+            document.getElementById('floatSide').textContent = sideLabel;
+            document.getElementById('floatGames').textContent = `${cur.gamesPlayed}/6`;
+
+            saveState();
+        }
+
+        // ==================== Score Sheet Interactions ====================
+        function switchTab(tab) {
+            state.activeTab = tab;
+            const isScore = tab === 'score';
+            document.getElementById('tabBtnScore').classList.toggle('active', isScore);
+            document.getElementById('tabBtnChecklist').classList.toggle('active', !isScore);
+            document.getElementById('panelScore').classList.toggle('active', isScore);
+            document.getElementById('panelChecklist').classList.toggle('active', !isScore);
+            document.getElementById('floatingBar').style.display = isScore ? 'flex' : 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchMode(mode) {
+            state.mode = mode;
+            renderAll();
+        }
+
+        function switchField(field) {
+            state.currentField = field;
+            syncInputsFromState();
+            renderAll();
+        }
+
+        function stepInput(id, delta) {
+            const meta = NUM_FIELDS.find(f => f.id === id);
+            if (!meta) return;
+            const d = state.sides[state.currentField];
+            let next = (parseInt(d[id], 10) || 0) + delta;
+            if (next < 0) next = 0;
+            if (next > meta.max) next = meta.max;
+            d[id] = next;
+            document.getElementById(id).value = next;
+            renderAll();
+        }
+
+        function onInputChange() {
+            const d = state.sides[state.currentField];
+            NUM_FIELDS.forEach(f => {
+                const el = document.getElementById(f.id);
+                let v = parseInt(el.value, 10);
+                if (isNaN(v) || v < 0) v = 0;
+                if (v > f.max) v = f.max;
+                el.value = v;
+                d[f.id] = v;
+            });
+            renderAll();
+        }
+
+        function toggleCheck(key) {
+            const d = state.sides[state.currentField];
+            d[key] = !d[key];
+
+            // Smart cup count helper
+            if (key === 'cup_freestanding' && d[key] && d.cup_count < 3) {
+                d.cup_count = 3;
+            } else if ((key === 'cup_nested' || key === 'cup_nested_up') && d[key] && d.cup_count < 2) {
+                d.cup_count = 2;
+            } else if (!d.cup_nested && !d.cup_nested_up && !d.cup_freestanding) {
+                d.cup_count = 0;
+            }
+
+            syncInputsFromState();
+            renderAll();
+        }
+
+        function setCupCount(val) {
+            state.sides[state.currentField].cup_count = val;
+            syncInputsFromState();
+            renderAll();
+        }
+
+        function resetSection(sec) {
+            const d = state.sides[state.currentField];
+            if (sec === 'midway') {
+                ['midway_poms','midway_sducks','midway_pickle','midway_darts','midway_rings','midway_botguy','midway_lducks'].forEach(k => d[k] = 0);
+            } else if (sec === 'ringpull') {
+                d.ringpull_done = false;
+            } else if (sec === 'skeeball') {
+                d.skee_pickle = 0;
+            } else if (sec === 'dartthrow') {
+                d.dart_board = 0;
+            } else if (sec === 'ringbottle') {
+                d.bottle_neck = 0;
+                d.bottle_next = 0;
+            } else if (sec === 'prizepond') {
+                d.pond_unsorted = 0;
+                d.pond_sorted_noduck = 0;
+                d.pond_sorted_duck = 0;
+                d.pond_ducks = 0;
+            } else if (sec === 'cupstack') {
+                d.cup_nested = false;
+                d.cup_nested_up = false;
+                d.cup_freestanding = false;
+                d.cup_count = 0;
+            }
+            syncInputsFromState();
+            renderAll();
+        }
+
+        function resetCurrentSide() {
+            const sideLabel = state.currentField === 'A' ? 'A 侧' : 'B 侧';
+            if (confirm(`确定要重置当前 ${sideLabel} 的全部计分数据吗？`)) {
+                state.sides[state.currentField] = DEFAULT_SIDE();
+                syncInputsFromState();
+                renderAll();
+            }
+        }
+
+        function resetAllSides() {
+            if (confirm('确定要重置全场（A 侧与 B 侧）的所有计分数据吗？')) {
+                state.sides.A = DEFAULT_SIDE();
+                state.sides.B = DEFAULT_SIDE();
+                syncInputsFromState();
+                renderAll();
+            }
+        }
+
+        function scrollToArea(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            el.style.transition = 'box-shadow 0.3s';
+            el.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.45)';
+            setTimeout(() => {
+                el.style.boxShadow = '';
+            }, 900);
+        }
+
+        // ==================== Random Red/Yellow Small Ducks ====================
+        function randomizeDucks() {
+            const pick = () => (Math.random() < 0.5 ? ['red', 'yellow'] : ['yellow', 'red']);
+            state.ducks.A = pick();
+            state.ducks.B = pick();
+            renderDucks();
+            saveState();
+        }
+
+        function renderDucks() {
+            const labelMap = { red: '🔴 红鸭', yellow: '🟡 黄鸭' };
+            const setBadge = (elId, color) => {
+                const el = document.getElementById(elId);
+                el.className = 'duck-badge' + (color ? ' ' + color : '');
+                el.textContent = color ? labelMap[color] : '?';
+            };
+
+            if (state.ducks.A) {
+                setBadge('duckA1', state.ducks.A[0]);
+                setBadge('duckA2', state.ducks.A[1]);
+            } else {
+                setBadge('duckA1', null);
+                setBadge('duckA2', null);
+            }
+
+            if (state.ducks.B) {
+                setBadge('duckB1', state.ducks.B[0]);
+                setBadge('duckB2', state.ducks.B[1]);
+            } else {
+                setBadge('duckB1', null);
+                setBadge('duckB2', null);
+            }
+
+            const summaryEl = document.getElementById('checklistDuckSummary');
+            if (state.ducks.A && state.ducks.B) {
+                const cn = c => (c === 'red' ? '红' : '黄');
+                summaryEl.innerHTML =
+                    `当前随机：A 侧 [近中线 <strong>${cn(state.ducks.A[0])}</strong> / 近端侧 <strong>${cn(state.ducks.A[1])}</strong>] · ` +
+                    `B 侧 [近中线 <strong>${cn(state.ducks.B[0])}</strong> / 近端侧 <strong>${cn(state.ducks.B[1])}</strong>]`;
+            } else {
+                summaryEl.textContent = '当前随机结果：尚未随机（点击右侧按钮生成）';
+            }
+        }
+
+        // ==================== Challenge Timer (120s Light Sequence + 90s Setup) ====================
+        let timerMode = 'run'; // 'run' (120s) | 'setup' (90s)
+        let timerTotalSec = 120;
+        let timerRemaining = 120.0;
+        let timerRunning = false;
+        let timerHandle = null;
+        let timerLastTick = null;
+        let soundEnabled = true;
+        let lastBeepMark = null;
+        let audioCtx = null;
+
+        function playBeep(freq = 880, duration = 0.14) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // ignore WebAudio restrictions
+            }
+        }
+
+        function formatTimer(sec) {
+            const s = Math.max(0, sec);
+            const mins = Math.floor(s / 60);
+            const rem = s - mins * 60;
+            const whole = Math.floor(rem);
+            const tenth = Math.floor((rem - whole) * 10);
+            return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenth}`;
+        }
+
+        function updateTimerUI() {
+            document.getElementById('timerDisplay').textContent = formatTimer(timerRemaining);
+            const lightEl = document.getElementById('startLight');
+            const textEl = document.getElementById('lightStatusText');
+            lightEl.className = 'start-light';
+
+            if (timerMode === 'setup') {
+                if (timerRemaining <= 0) {
+                    lightEl.classList.add('ended');
+                    textEl.textContent = '设置时间到 · 请离手';
+                } else if (timerRunning) {
+                    lightEl.classList.add(timerRemaining <= 10 ? 'blink' : 'on');
+                    textEl.textContent = timerRemaining <= 10 ? '最后 10 秒 · 准备离手' : '场地设置与校准中';
+                } else {
+                    textEl.textContent = '待机 · 90 秒设置倒计时';
+                }
+                return;
+            }
+
+            // 120s official light sequence: 0-5s ON, 5-115s OFF, 115-120s BLINK, 120s OFF & END
+            const elapsed = 120 - timerRemaining;
+            if (!timerRunning && timerRemaining === 120) {
+                textEl.textContent = '待机 · 启动灯熄灭';
+            } else if (timerRemaining <= 0) {
+                lightEl.classList.add('ended');
+                textEl.textContent = '本轮结束 · 立即停机';
+            } else if (elapsed < 5) {
+                lightEl.classList.add('on');
+                textEl.textContent = '0–5s 启动灯常亮 · 机器人出发';
+            } else if (elapsed < 115) {
+                textEl.textContent = '5–115s 启动灯熄灭 · 自主运行中';
+            } else {
+                lightEl.classList.add('blink');
+                textEl.textContent = '115–120s 启动灯闪烁 · 最后 5 秒';
+            }
+        }
+
+        function setTimerMode(mode) {
+            timerMode = mode;
+            timerTotalSec = mode === 'run' ? 120 : 90;
+            document.getElementById('timerModeRun').classList.toggle('active', mode === 'run');
+            document.getElementById('timerModeSetup').classList.toggle('active', mode === 'setup');
+            resetTimer();
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timerStartBtn');
+            if (timerRunning) {
+                clearInterval(timerHandle);
+                timerRunning = false;
+                btn.textContent = '▶ 继续 Resume';
+                btn.className = 'timer-btn start';
+                updateTimerUI();
+                return;
+            }
+
+            if (timerRemaining <= 0) {
+                timerRemaining = timerTotalSec;
+                lastBeepMark = null;
+            }
+
+            timerRunning = true;
+            timerLastTick = performance.now();
+            if (timerRemaining === timerTotalSec) {
+                playBeep(1046, 0.22); // Start chime
+            }
+            btn.textContent = '⏸ 暂停 Pause';
+            btn.className = 'timer-btn pause';
+
+            timerHandle = setInterval(() => {
+                const now = performance.now();
+                const dt = (now - timerLastTick) / 1000;
+                timerLastTick = now;
+                timerRemaining = Math.max(0, timerRemaining - dt);
+
+                // Audio cues for final 5 seconds
+                const secCeil = Math.ceil(timerRemaining);
+                if (secCeil <= 5 && secCeil >= 1 && lastBeepMark !== secCeil) {
+                    lastBeepMark = secCeil;
+                    playBeep(660, 0.1);
+                }
+
+                if (timerRemaining <= 0) {
+                    clearInterval(timerHandle);
+                    timerRunning = false;
+                    btn.textContent = '▶ 开始 Start';
+                    btn.className = 'timer-btn start';
+                    playBeep(440, 0.45);
+                }
+
+                updateTimerUI();
+            }, 50);
+
+            updateTimerUI();
+        }
+
+        function resetTimer() {
+            clearInterval(timerHandle);
+            timerRunning = false;
+            timerRemaining = timerTotalSec;
+            lastBeepMark = null;
+            const btn = document.getElementById('timerStartBtn');
+            btn.textContent = '▶ 开始 Start';
+            btn.className = 'timer-btn start';
+            updateTimerUI();
+        }
+
+        function toggleMute() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('timerMuteBtn').textContent = soundEnabled ? '🔊 提示音：开' : '🔇 提示音：关';
+        }
+
+        // ==================== Checklist Interactions ====================
+        function toggleChecklistItem(id) {
+            state.checklist[id] = !state.checklist[id];
+            renderChecklist();
+            saveState();
+        }
+
+        function setAllChecklist(val) {
+            CHECKLIST_IDS.forEach(id => {
+                state.checklist[id] = val;
+            });
+            renderChecklist();
+            saveState();
+        }
+
+        function renderChecklist() {
+            let doneCount = 0;
+            CHECKLIST_IDS.forEach(id => {
+                const done = !!state.checklist[id];
+                if (done) doneCount++;
+                const card = document.querySelector(`.check-card[data-check-id="${id}"]`);
+                if (card) {
+                    card.classList.toggle('done', done);
+                    const box = card.querySelector('.check-card-box');
+                    if (box) box.textContent = done ? '✓' : '';
+                }
+            });
+
+            const total = CHECKLIST_IDS.length;
+            const pct = Math.round((doneCount / total) * 100);
+            document.getElementById('checklistBarFill').style.width = pct + '%';
+            document.getElementById('checklistProgressText').textContent =
+                doneCount === total ? `🎉 全部 ${total} 项已核对完成，可以开始！` : `已核对 ${doneCount} / ${total} 项`;
+            document.getElementById('checklistPercentText').textContent = pct + '%';
+            document.getElementById('navChecklistBadge').textContent = `${doneCount}/${total}`;
+        }
+
+        // ==================== Lightbox ====================
+        function openLightbox(src, caption) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption || '';
+            document.getElementById('lightbox').classList.add('show');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('show');
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // ==================== Init ====================
+        loadState();
+        syncInputsFromState();
+        renderDucks();
+        renderChecklist();
+        renderAll();
+        updateTimerUI();
+    </script>
+</body>
+</html>
